@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>اختبر مستوى ابنك في 5 دقائق | مستر محمد حسين - منصة مالانهاية للرياضيات</title>
-  <meta name="description" content="اختبار سريع من 5 أسئلة في رياضيات تالتة إعدادي ترم أول، مع الدرجة والدروس المحتاجة مراجعة وخطوات الحل." />
+  <meta name="description" content="اختبار سريع من 5 أسئلة في رياضيات المرحلة الإعدادية ترم أول، مع الدرجة والدروس المحتاجة مراجعة وخطوات الحل." />
   <style>
 :root{--background:#f3f6fb;--foreground:#14213d;--card:#ffffff;--content:#f7f9fd;--primary:#1e3a8a;--border:#cbd5e1;--success:#15803d;--warning:#d97706;--error:#b91c1c;--primary-foreground:#ffffff;--muted-foreground:#52607a;--card-border:#e2e8f0;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border:0 solid var(--border)}
@@ -185,6 +185,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
       padding: 0.16em 0.34em 0;
       white-space: nowrap;
     }
+    .rad { white-space: nowrap; }
+    .rad > span { border-top: 1.6px solid currentColor; padding: 0 0.12em; }
     .screen {
       display: none;
     }
@@ -222,8 +224,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
           <div class="text-xs text-[var(--muted-foreground)]">مستر محمد حسين</div>
         </div>
       </div>
-      <span class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
-        تالتة إعدادي · ترم أول
+      <span id="grade-badge" class="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">
+        الترم الأول
       </span>
     </header>
     <!-- Main Card -->
@@ -234,7 +236,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
           اختبر مستوى ابنك في 5 دقائق
         </h1>
         <p class="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed mb-6">
-          5 أسئلة اختيار من متعدد في رياضيات تالتة إعدادي (الترم الأول)، سؤال في كل شاشة.
+          5 أسئلة اختيار من متعدد في رياضيات <span id="intro-grade">أولى أو تانية أو تالتة إعدادي</span> (الترم الأول)، سؤال في كل شاشة.
           في النهاية تظهر الدرجة والدروس اللي محتاجة مراجعة مع خطوة الحل لكل سؤال.
         </p>
         <div class="grid grid-cols-3 gap-2.5 mb-6">
@@ -269,6 +271,12 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
           </svg>
           <span>بدون تسجيل وبدون جمع أي بيانات — والحل يظهر بعد النتيجة النهائية.</span>
         </p>
+      </section>
+      <!-- Grade -->
+      <section id="screen-grade" class="screen">
+        <h2 class="text-xl font-bold text-[var(--foreground)] mb-2">ابنك في سنة كام؟</h2>
+        <p class="text-sm text-[var(--muted-foreground)] mb-5">اختار الصف عشان تظهر أسئلته.</p>
+        <div id="grade-list" class="flex flex-col gap-3"></div>
       </section>
       <!-- Quiz -->
       <section id="screen-quiz" class="screen" aria-live="polite">
@@ -307,6 +315,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
             </svg>
           </button>
         </div>
+        <button id="btn-change" type="button" class="w-full min-h-[46px] rounded-xl border border-dashed border-[var(--border)] text-[var(--muted-foreground)] font-semibold text-sm px-4 py-2.5 flex items-center justify-center gap-2 hover:text-[var(--foreground)] hover:bg-[var(--content)] transition cursor-pointer" style="margin-top:.75rem"><span>تغيير الصف</span></button>
       </section>
       <!-- Result -->
       <section id="screen-result" class="screen" aria-live="polite">
@@ -364,6 +373,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
         >
           <span>إعادة الاختبار</span>
         </button>
+        <button id="btn-other" type="button" class="w-full min-h-[46px] rounded-xl border border-dashed border-[var(--border)] text-[var(--muted-foreground)] font-semibold text-sm px-4 py-2.5 flex items-center justify-center gap-2 hover:text-[var(--foreground)] hover:bg-[var(--content)] transition cursor-pointer" style="margin-top:.75rem"><span>جرّب اختبار صف تاني</span></button>
       </section>
     </main>
     <footer class="text-center text-xs text-[var(--muted-foreground)] mt-5">
@@ -374,8 +384,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
     (function () {
       "use strict";
       const WHATSAPP_NUMBER = "201019040507";
-      const WHATSAPP_MESSAGE = "السلام عليكم، جربت اختبار 5 دقائق لتالتة إعدادي وعايز أعرف تفاصيل المراجعة";
-      const QUESTIONS = [
+      const GRADE_3 = [
         {
           id: 1,
           questionHtml: 'أبسط صورة للمقدار <span class="math" dir="ltr">(3<sup>2</sup>)<sup>3</sup></span> هي:',
@@ -442,6 +451,267 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
           lesson: "التشابه"
         }
       ];
+      const GRADE_1 = [
+        {
+          "id": 1,
+          "questionHtml": "إذا كان <span class=\"math\" dir=\"ltr\"><var>x</var> : 12 = 3 : 4</span> فإن <span class=\"math\" dir=\"ltr\"><var>x</var></span> تساوي:",
+          "options": [
+            {
+              "key": "أ",
+              "html": "<span class=\"math\" dir=\"ltr\">6</span>"
+            },
+            {
+              "key": "ب",
+              "html": "<span class=\"math\" dir=\"ltr\">8</span>"
+            },
+            {
+              "key": "ج",
+              "html": "<span class=\"math\" dir=\"ltr\">9</span>"
+            },
+            {
+              "key": "د",
+              "html": "<span class=\"math\" dir=\"ltr\">16</span>"
+            }
+          ],
+          "correctKey": "ج",
+          "solutionHtml": "<span class=\"math\" dir=\"ltr\">12 × 3 ÷ 4 = 9</span>",
+          "lesson": "التناسب"
+        },
+        {
+          "id": 2,
+          "questionHtml": "ناتج <span class=\"math\" dir=\"ltr\">−8 + 5 × (−2)</span> هو:",
+          "options": [
+            {
+              "key": "أ",
+              "html": "<span class=\"math\" dir=\"ltr\">6</span>"
+            },
+            {
+              "key": "ب",
+              "html": "<span class=\"math\" dir=\"ltr\">−18</span>"
+            },
+            {
+              "key": "ج",
+              "html": "<span class=\"math\" dir=\"ltr\">2</span>"
+            },
+            {
+              "key": "د",
+              "html": "<span class=\"math\" dir=\"ltr\">18</span>"
+            }
+          ],
+          "correctKey": "ب",
+          "solutionHtml": "الضرب أولًا: <span class=\"math\" dir=\"ltr\">−8 + (−10) = −18</span>",
+          "lesson": "العمليات على الأعداد الصحيحة"
+        },
+        {
+          "id": 3,
+          "questionHtml": "حل المعادلة <span class=\"math\" dir=\"ltr\">3<var>x</var> − 5 = 10</span> هو <span class=\"math\" dir=\"ltr\"><var>x</var> =</span>",
+          "options": [
+            {
+              "key": "أ",
+              "html": "<span class=\"math\" dir=\"ltr\">5</span>"
+            },
+            {
+              "key": "ب",
+              "html": "<span class=\"math\" dir=\"ltr\">3</span>"
+            },
+            {
+              "key": "ج",
+              "html": "<span class=\"math\" dir=\"ltr\">15</span>"
+            },
+            {
+              "key": "د",
+              "html": "<span class=\"math\" dir=\"ltr\">45</span>"
+            }
+          ],
+          "correctKey": "أ",
+          "solutionHtml": "<span class=\"math\" dir=\"ltr\">3<var>x</var> = 15</span> ومنها <span class=\"math\" dir=\"ltr\"><var>x</var> = 5</span>",
+          "lesson": "المعادلات الخطية"
+        },
+        {
+          "id": 4,
+          "questionHtml": "الوسط الحسابي للقيم <span class=\"math\" dir=\"ltr\">3</span>، <span class=\"math\" dir=\"ltr\">5</span>، <span class=\"math\" dir=\"ltr\">7</span>، <span class=\"math\" dir=\"ltr\">9</span>، <span class=\"math\" dir=\"ltr\">16</span> هو:",
+          "options": [
+            {
+              "key": "أ",
+              "html": "<span class=\"math\" dir=\"ltr\">7</span>"
+            },
+            {
+              "key": "ب",
+              "html": "<span class=\"math\" dir=\"ltr\">10</span>"
+            },
+            {
+              "key": "ج",
+              "html": "<span class=\"math\" dir=\"ltr\">40</span>"
+            },
+            {
+              "key": "د",
+              "html": "<span class=\"math\" dir=\"ltr\">8</span>"
+            }
+          ],
+          "correctKey": "د",
+          "solutionHtml": "مجموع القيم ÷ عددها: <span class=\"math\" dir=\"ltr\">40 ÷ 5 = 8</span>",
+          "lesson": "الوسط الحسابي"
+        },
+        {
+          "id": 5,
+          "questionHtml": "مثلث قياسا زاويتين فيه <span class=\"math\" dir=\"ltr\">50°</span> و <span class=\"math\" dir=\"ltr\">60°</span>، فإن قياس الزاوية الثالثة يساوي:",
+          "options": [
+            {
+              "key": "أ",
+              "html": "<span class=\"math\" dir=\"ltr\">110°</span>"
+            },
+            {
+              "key": "ب",
+              "html": "<span class=\"math\" dir=\"ltr\">130°</span>"
+            },
+            {
+              "key": "ج",
+              "html": "<span class=\"math\" dir=\"ltr\">70°</span>"
+            },
+            {
+              "key": "د",
+              "html": "<span class=\"math\" dir=\"ltr\">120°</span>"
+            }
+          ],
+          "correctKey": "ج",
+          "solutionHtml": "<span class=\"math\" dir=\"ltr\">180° − (50° + 60°) = 70°</span>",
+          "lesson": "المثلث"
+        }
+      ];
+      const GRADE_2 = [
+        {
+          "id": 1,
+          "questionHtml": "أبسط صورة للمقدار <span class=\"math\" dir=\"ltr\"><span class=\"rad\">√<span>50</span></span> + <span class=\"rad\">√<span>8</span></span></span> هي:",
+          "options": [
+            {
+              "key": "أ",
+              "html": "<span class=\"math\" dir=\"ltr\"><span class=\"rad\">√<span>58</span></span></span>"
+            },
+            {
+              "key": "ب",
+              "html": "<span class=\"math\" dir=\"ltr\">7<span class=\"rad\">√<span>2</span></span></span>"
+            },
+            {
+              "key": "ج",
+              "html": "<span class=\"math\" dir=\"ltr\">10<span class=\"rad\">√<span>2</span></span></span>"
+            },
+            {
+              "key": "د",
+              "html": "<span class=\"math\" dir=\"ltr\">3<span class=\"rad\">√<span>2</span></span></span>"
+            }
+          ],
+          "correctKey": "ب",
+          "solutionHtml": "<span class=\"math\" dir=\"ltr\">5<span class=\"rad\">√<span>2</span></span> + 2<span class=\"rad\">√<span>2</span></span> = 7<span class=\"rad\">√<span>2</span></span></span>",
+          "lesson": "الجذور والعمليات عليها"
+        },
+        {
+          "id": 2,
+          "questionHtml": "أبسط صورة للمقدار <span class=\"math\" dir=\"ltr\"><span class=\"frac\"><span class=\"frac-num\"><var>x</var><sup>5</sup> × <var>x</var><sup>3</sup></span><span class=\"frac-den\"><var>x</var><sup>2</sup></span></span></span> حيث <span class=\"math\" dir=\"ltr\"><var>x</var> ≠ 0</span> هي:",
+          "options": [
+            {
+              "key": "أ",
+              "html": "<span class=\"math\" dir=\"ltr\"><var>x</var><sup>6</sup></span>"
+            },
+            {
+              "key": "ب",
+              "html": "<span class=\"math\" dir=\"ltr\"><var>x</var><sup>4</sup></span>"
+            },
+            {
+              "key": "ج",
+              "html": "<span class=\"math\" dir=\"ltr\"><var>x</var><sup>10</sup></span>"
+            },
+            {
+              "key": "د",
+              "html": "<span class=\"math\" dir=\"ltr\"><var>x</var><sup>13</sup></span>"
+            }
+          ],
+          "correctKey": "أ",
+          "solutionHtml": "نجمع أسس البسط ونطرح أس المقام: <span class=\"math\" dir=\"ltr\">5 + 3 − 2 = 6</span>",
+          "lesson": "قوانين الأسس"
+        },
+        {
+          "id": 3,
+          "questionHtml": "تحليل المقدار <span class=\"math\" dir=\"ltr\"><var>x</var><sup>2</sup> + 5<var>x</var> + 6</span> هو:",
+          "options": [
+            {
+              "key": "أ",
+              "html": "<span class=\"math\" dir=\"ltr\">(<var>x</var> + 1)(<var>x</var> + 6)</span>"
+            },
+            {
+              "key": "ب",
+              "html": "<span class=\"math\" dir=\"ltr\">(<var>x</var> − 2)(<var>x</var> − 3)</span>"
+            },
+            {
+              "key": "ج",
+              "html": "<span class=\"math\" dir=\"ltr\">(<var>x</var> + 2)(<var>x</var> + 3)</span>"
+            },
+            {
+              "key": "د",
+              "html": "<span class=\"math\" dir=\"ltr\">(<var>x</var> + 1)(<var>x</var> + 5)</span>"
+            }
+          ],
+          "correctKey": "ج",
+          "solutionHtml": "عددان حاصل ضربهما 6 ومجموعهما 5: <span class=\"math\" dir=\"ltr\">2 × 3 = 6</span> و <span class=\"math\" dir=\"ltr\">2 + 3 = 5</span>",
+          "lesson": "التحليل"
+        },
+        {
+          "id": 4,
+          "questionHtml": "مثلث قائم الزاوية طولا ضلعي القائمة فيه <span class=\"math\" dir=\"ltr\">6 cm</span> و <span class=\"math\" dir=\"ltr\">8 cm</span>، فإن طول الوتر يساوي:",
+          "options": [
+            {
+              "key": "أ",
+              "html": "<span class=\"math\" dir=\"ltr\">14 cm</span>"
+            },
+            {
+              "key": "ب",
+              "html": "<span class=\"math\" dir=\"ltr\">7 cm</span>"
+            },
+            {
+              "key": "ج",
+              "html": "<span class=\"math\" dir=\"ltr\">100 cm</span>"
+            },
+            {
+              "key": "د",
+              "html": "<span class=\"math\" dir=\"ltr\">10 cm</span>"
+            }
+          ],
+          "correctKey": "د",
+          "solutionHtml": "<span class=\"math\" dir=\"ltr\"><span class=\"rad\">√<span>36 + 64</span></span> = <span class=\"rad\">√<span>100</span></span> = 10</span>",
+          "lesson": "نظرية فيثاغورس"
+        },
+        {
+          "id": 5,
+          "questionHtml": "مركز المجموعة التي حداها <span class=\"math\" dir=\"ltr\">20</span> و <span class=\"math\" dir=\"ltr\">30</span> هو:",
+          "options": [
+            {
+              "key": "أ",
+              "html": "<span class=\"math\" dir=\"ltr\">10</span>"
+            },
+            {
+              "key": "ب",
+              "html": "<span class=\"math\" dir=\"ltr\">25</span>"
+            },
+            {
+              "key": "ج",
+              "html": "<span class=\"math\" dir=\"ltr\">30</span>"
+            },
+            {
+              "key": "د",
+              "html": "<span class=\"math\" dir=\"ltr\">50</span>"
+            }
+          ],
+          "correctKey": "ب",
+          "solutionHtml": "<span class=\"math\" dir=\"ltr\">(20 + 30) ÷ 2 = 25</span>",
+          "lesson": "الوسط الحسابي ومراكز المجموعات"
+        }
+      ];
+      const GRADES = {
+        1: { name: "أولى إعدادي", questions: GRADE_1 },
+        2: { name: "تانية إعدادي", questions: GRADE_2 },
+        3: { name: "تالتة إعدادي", questions: GRADE_3 }
+      };
+      let grade = null;
+      let QUESTIONS = GRADE_3;
       const EVAL_MESSAGES = {
         5: "أداء رائع! ابنك متقن للأساسيات اللي ظهرت في الاختبار ده.",
         4: "مستوى ممتاز جداً! باقي خطوة بسيطة لمراجعة نقطة واحدة فقط.",
@@ -451,7 +721,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
         0: "ولا يهمك خالص! معرفة الدروس اللي محتاجة مراجعة هي أهم خطوة للبداية."
       };
       let currentIndex = 0;
-      const answers = new Array(QUESTIONS.length).fill(null);
+      let answers = [];
+      const screenGrade = document.getElementById("screen-grade");
       const screenIntro = document.getElementById("screen-intro");
       const screenQuiz = document.getElementById("screen-quiz");
       const screenResult = document.getElementById("screen-result");
@@ -473,10 +744,36 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
       const evalTitle = document.getElementById("eval-title");
       const lessonsContainer = document.getElementById("lessons-container");
       const reviewList = document.getElementById("review-list");
-      btnWhatsapp.href =
-        "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(WHATSAPP_MESSAGE);
+      function setGrade(g) {
+        grade = g;
+        QUESTIONS = GRADES[g].questions;
+        answers = new Array(QUESTIONS.length).fill(null);
+        currentIndex = 0;
+        document.getElementById("grade-badge").textContent = GRADES[g].name;
+        document.getElementById("intro-grade").textContent = GRADES[g].name;
+        btnWhatsapp.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(
+          "السلام عليكم، جربت اختبار 5 دقائق ل" + GRADES[g].name + " وعايز أعرف تفاصيل المراجعة");
+      }
+      function startQuiz() {
+        renderQuestion(0);
+        showScreen(screenQuiz);
+      }
+      [1, 2, 3].forEach(function (g) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.grade = String(g);
+        b.className = "w-full min-h-[56px] rounded-xl border px-4 py-3 flex items-center justify-center text-base font-bold transition cursor-pointer border-[var(--border)] bg-[var(--card)] hover:bg-[var(--content)]";
+        b.textContent = GRADES[g].name;
+        b.addEventListener("click", function () { setGrade(g); startQuiz(); });
+        document.getElementById("grade-list").appendChild(b);
+      });
+      ["btn-change", "btn-other"].forEach(function (id) {
+        document.getElementById(id).addEventListener("click", function () { showScreen(screenGrade); });
+      });
+      const urlGrade = new URLSearchParams(window.location.search).get("grade");
+      if (urlGrade === "1" || urlGrade === "2" || urlGrade === "3") setGrade(Number(urlGrade));
       function showScreen(target) {
-        [screenIntro, screenQuiz, screenResult].forEach(function (el) {
+        [screenIntro, screenGrade, screenQuiz, screenResult].forEach(function (el) {
           el.classList.remove("active");
         });
         target.classList.add("active");
@@ -608,9 +905,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--warning);outline-of
         showScreen(screenResult);
       }
       btnStart.addEventListener("click", function () {
-        currentIndex = 0;
-        renderQuestion(currentIndex);
-        showScreen(screenQuiz);
+        if (grade) startQuiz();
+        else showScreen(screenGrade);
       });
       btnPrev.addEventListener("click", function () {
         if (currentIndex > 0) {
